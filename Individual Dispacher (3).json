@@ -1,0 +1,837 @@
+{
+  "name": "Individual Dispacher",
+  "nodes": [
+    {
+      "parameters": {
+        "useCustomSchema": true,
+        "operation": "get",
+        "tableId": "Whatsapp_All_Onboarded_Business",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "Whatsapp_Number",
+              "keyValue": "={{ $json.Business_number }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        464,
+        80
+      ],
+      "id": "a967b126-be2f-46af-b9de-42aa1c11736f",
+      "name": "Get a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "JngReFW9xMG1DKUX",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c86848f8-98e6-4cf5-a500-e04db274b7f9",
+              "name": "Business_number",
+              "value": "={{ $json.body.entry[0].changes[0].value.metadata.display_phone_number }}",
+              "type": "string"
+            },
+            {
+              "id": "60500488-69c9-4c65-8285-3e0e09922faf",
+              "name": "Customer_name",
+              "value": "={{ $json.body.entry[0].changes[0].value.contacts[0].profile.name }}",
+              "type": "string"
+            },
+            {
+              "id": "d2a502d3-790b-4622-a1ec-b75e12e3385c",
+              "name": "Customer_number",
+              "value": "={{ $json.body.entry[0].changes[0].value.contacts[0].wa_id }}",
+              "type": "string"
+            },
+            {
+              "id": "2a0b8048-90a2-480f-acbb-7137e9bdd44b",
+              "name": "Customer_Message",
+              "value": "={{ $json.body.entry[0].changes[0].value.messages[0].text.body }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        112,
+        80
+      ],
+      "id": "0de53673-1467-4983-9416-efe3e568a206",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.webhookUrl }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "Business Data",
+              "value": "={{$items(\"Dispatcher2\").map(i => i.json)}}"
+            },
+            {
+              "name": "Customer_Input",
+              "value": "={{$items(\"Filter\").map(i => i.json)}}"
+            },
+            {
+              "name": "Paylaod_data",
+              "value": "={{ $('Main-Webhook').item.json.body }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1088,
+        80
+      ],
+      "id": "c7706777-ea7c-49ce-a731-5482588c9e50",
+      "name": "Sending to Worker"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query?.['hub.challenge'] || 'OK' }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1392,
+        80
+      ],
+      "id": "017c4895-889f-48e3-9248-866f005fb367",
+      "name": "Return Challenge3"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-leadmastersAI-main-webhook",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -656,
+        464
+      ],
+      "id": "8b74877d-0282-4439-a824-083c6ecbc8a7",
+      "name": "Main-Webhook",
+      "webhookId": "0a1b5327-8385-43d3-b512-3f821e47c0eb"
+    },
+    {
+      "parameters": {
+        "jsCode": "for (const item of $input.all()) {\n  if (item.json.Business_name === 'BotcampusAI') {\n    item.json.webhookUrl = 'https://jashu104.app.n8n.cloud/webhook/botcampusAI';\n  }\n  if (item.json.Business_name === 'LeadmastersAI') {\n    item.json.webhookUrl = 'https://jashu104.app.n8n.cloud/webhook/LeadmasterAI';\n  }\n}\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        816,
+        80
+      ],
+      "id": "8ba98cbe-fc25-4969-80a9-636e4d72940d",
+      "name": "Dispatcher2"
+    },
+    {
+      "parameters": {
+        "content": "#  send message reply",
+        "height": 288,
+        "width": 1680
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -32,
+        -48
+      ],
+      "typeVersion": 1,
+      "id": "f8626cfe-8f28-4078-9362-738e04474ef4",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "34fb53cd-4652-439b-a2e0-874155ddc438",
+                    "leftValue": "={{ $json.body.entry[0].changes[0].value.messages !== undefined && $json.body.entry[0].changes[0].value.messages[0].type === \"text\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "TEXT MESSAGE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "1c761604-0d05-4161-a7dd-2f9545e64171",
+                    "leftValue": "={{ $json.body?.entry?.[0]?.changes?.[0]?.value?.messages !== undefined && \n   $json.body.entry[0].changes[0].value.messages[0].type === \"interactive\" }}",
+                    "rightValue": "=",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Button_reply"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "2891d79e-5b25-4c6f-b99f-70c93dffb993",
+                    "leftValue": "={{ $json.body.entry[0].changes[0].value.messages !== undefined && [\"image\", \"audio\", \"video\", \"document\", \"sticker\", \"voice\", \"location\", \"contacts\"].includes($json.body.entry[0].changes[0].value.messages[0].type) }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "MEDIA  ROUTE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.entry[0].changes[0].value.messages[0].audio !== undefined }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "98689a20-1f94-4fc5-9ba9-34aac0e01dac"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "MESSAGE STATUS "
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -432,
+        416
+      ],
+      "id": "00cb642a-1393-48a3-aef7-a1d1e46e698e",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query?.['hub.challenge'] || 'OK' }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        848,
+        752
+      ],
+      "id": "c78198ec-a96d-45bc-8953-034f174cb509",
+      "name": "Return Challenge4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v22.0/{{ $('Get a row1').item.json.Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Get a row1').item.json.Access_Token }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n    { messaging_product: \"whatsapp\",\n      recipient_type: \"individual\",\n      to:$('Main-Webhook').item.json.body.entry[0].changes[0].value.messages[0].from , type: \"text\", text: { body: $json.body} } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        592,
+        752
+      ],
+      "id": "00c082d2-19c9-4e00-8128-f53ae666b955",
+      "name": "Send AI - to Customer"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query?.['hub.challenge'] || 'OK' }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        80,
+        1040
+      ],
+      "id": "7d8f65b4-6520-49c3-84e7-38acb0d4fb4d",
+      "name": "Return Challenge"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2a7006af-8c0a-486e-94d3-9481dc24efc4",
+              "name": "body",
+              "value": "Sorry! We can't process media files. Please type your message instead.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        304,
+        752
+      ],
+      "id": "bbfee747-0dea-46d5-9290-0d98b6134a63",
+      "name": "error message"
+    },
+    {
+      "parameters": {
+        "useCustomSchema": true,
+        "operation": "get",
+        "tableId": "Whatsapp_All_Onboarded_Business",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "Whatsapp_Number",
+              "keyValue": "={{ $json.body.entry[0].changes[0].value.metadata.display_phone_number }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        80,
+        752
+      ],
+      "id": "c30f33b9-474d-40dd-93d3-6ed36f978406",
+      "name": "Get a row1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "JngReFW9xMG1DKUX",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "useCustomSchema": true,
+        "operation": "get",
+        "tableId": "Whatsapp_All_Onboarded_Business",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "Whatsapp_Number",
+              "keyValue": "={{ $json.Business_number }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        448,
+        432
+      ],
+      "id": "5a9ce196-e8e2-44d8-91ff-535463169292",
+      "name": "Get a row2",
+      "credentials": {
+        "supabaseApi": {
+          "id": "JngReFW9xMG1DKUX",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c86848f8-98e6-4cf5-a500-e04db274b7f9",
+              "name": "Business_number",
+              "value": "={{ $json.body.entry[0].changes[0].value.metadata.display_phone_number }}",
+              "type": "string"
+            },
+            {
+              "id": "60500488-69c9-4c65-8285-3e0e09922faf",
+              "name": "Customer_name",
+              "value": "={{ $json.body.entry[0].changes[0].value.contacts[0].profile.name }}",
+              "type": "string"
+            },
+            {
+              "id": "d2a502d3-790b-4622-a1ec-b75e12e3385c",
+              "name": "Customer_number",
+              "value": "={{ $json.body.entry[0].changes[0].value.contacts[0].wa_id }}",
+              "type": "string"
+            },
+            {
+              "id": "2a0b8048-90a2-480f-acbb-7137e9bdd44b",
+              "name": "Customer_Message",
+              "value": "={{ $json.body.entry[0].changes[0].value.messages[0].text.body }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        80,
+        432
+      ],
+      "id": "9b5b340d-132f-4291-972f-408f56fbcfa5",
+      "name": "Filter1"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query?.['hub.challenge'] || 'OK' }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1376,
+        432
+      ],
+      "id": "3b220bdb-9bb0-4487-a268-8466267788e4",
+      "name": "Return Challenge5"
+    },
+    {
+      "parameters": {
+        "jsCode": "for (const item of $input.all()) {\n  if (item.json.Business_name === 'BotcampusAI') {\n    item.json.webhookUrl = 'https://jashu104.app.n8n.cloud/webhook/botcampusAI';\n  }\n  if (item.json.Business_name === 'LeadmastersAI') {\n    item.json.webhookUrl = 'https://jashu104.app.n8n.cloud/webhook/LeadmasterAI';\n  }\n}\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        768,
+        432
+      ],
+      "id": "5a4d71da-15d6-486d-8ffa-2e414148edaa",
+      "name": "Dispatcher3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.webhookUrl }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "Business Data",
+              "value": "={{$items(\"Dispatcher3\").map(i => i.json)}}"
+            },
+            {
+              "name": "Customer_Input",
+              "value": "={{$items(\"Filter1\").map(i => i.json)}}"
+            },
+            {
+              "name": "Paylaod_data",
+              "value": "={{ $('Main-Webhook').item.json.body }}"
+            },
+            {
+              "name": "Button_reply",
+              "value": "={{ $('Main-Webhook').item.json.body.entry[0].changes[0].value.messages[0].interactive }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1088,
+        432
+      ],
+      "id": "1dc89a48-6199-414b-8a06-e0303e74e8b3",
+      "name": "Sending to Worker1"
+    }
+  ],
+  "pinData": {
+    "Main-Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "jashu104.app.n8n.cloud",
+            "user-agent": "facebookexternalua",
+            "content-length": "481",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "2a03:2880:21ff:6::",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "US",
+            "cf-ray": "9c5e86a440486746-ATL",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "x-forwarded-for": "2a03:2880:21ff:6::, 172.69.71.64",
+            "x-forwarded-host": "jashu104.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-11-cb7f6dc87-q7x9z",
+            "x-hub-signature": "sha1=5e24b86f7a7e9891c78fb67c4b90cd11a7b535bf",
+            "x-hub-signature-256": "sha256=a343731c6d9512e6af9cee57d586986296d7e795b5a7bc9e472884d7a7e443e2",
+            "x-is-trusted": "yes",
+            "x-real-ip": "2a03:2880:21ff:6::"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "object": "whatsapp_business_account",
+            "entry": [
+              {
+                "id": "441715192366179",
+                "changes": [
+                  {
+                    "value": {
+                      "messaging_product": "whatsapp",
+                      "metadata": {
+                        "display_phone_number": "916366245864",
+                        "phone_number_id": "459071077295718"
+                      },
+                      "contacts": [
+                        {
+                          "profile": {
+                            "name": "Jashwanth"
+                          },
+                          "wa_id": "919010767269"
+                        }
+                      ],
+                      "messages": [
+                        {
+                          "from": "919010767269",
+                          "id": "wamid.HBgMOTE5MDEwNzY3MjY5FQIAEhgWM0VCMDYyRDdBQkE3QThFMTYwMUNGNwA=",
+                          "timestamp": "1769750485",
+                          "text": {
+                            "body": "whats up?"
+                          },
+                          "type": "text"
+                        }
+                      ]
+                    },
+                    "field": "messages"
+                  }
+                ]
+              }
+            ]
+          },
+          "webhookUrl": "https://jashu104.app.n8n.cloud/webhook/whatsapp-leadmastersAI-main-webhook",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Get a row": {
+      "main": [
+        [
+          {
+            "node": "Dispatcher2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Get a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sending to Worker": {
+      "main": [
+        [
+          {
+            "node": "Return Challenge3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Main-Webhook": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dispatcher2": {
+      "main": [
+        [
+          {
+            "node": "Sending to Worker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Filter1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a row1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Challenge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Challenge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send AI - to Customer": {
+      "main": [
+        [
+          {
+            "node": "Return Challenge4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "error message": {
+      "main": [
+        [
+          {
+            "node": "Send AI - to Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a row1": {
+      "main": [
+        [
+          {
+            "node": "error message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a row2": {
+      "main": [
+        [
+          {
+            "node": "Dispatcher3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter1": {
+      "main": [
+        [
+          {
+            "node": "Get a row2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dispatcher3": {
+      "main": [
+        [
+          {
+            "node": "Sending to Worker1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sending to Worker1": {
+      "main": [
+        [
+          {
+            "node": "Return Challenge5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "c747b2d1-82c6-4f07-af49-7c7ef68e0463",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1dffea03ce7fcb4bc32bdeb7b74a084df86d1b4f5b3ba07147597e8c2b58cbc9"
+  },
+  "id": "Z4qm8OhTySSfIosMPfOlh",
+  "tags": []
+}

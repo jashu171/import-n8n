@@ -1,0 +1,2473 @@
+{
+  "name": "LeadmasersAI",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "LeadmasterAI",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1536,
+        1712
+      ],
+      "id": "be6c3c59-2166-45b1-9852-3e6517041e88",
+      "name": "Webhook",
+      "webhookId": "de93cb31-3dd3-4532-95b9-93dce04fe8bd"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a62b884c-fffd-4950-b0a6-98e3757955bd",
+              "name": "Customer_Data",
+              "value": "={{ $json.body.Customer_Input }}",
+              "type": "array"
+            },
+            {
+              "id": "2057b3a4-0e15-4b1a-8782-2c7cba970853",
+              "name": "Business_Data",
+              "value": "={{ $json.body['Business Data'][0] }}",
+              "type": "object"
+            },
+            {
+              "id": "5ed918f0-d50d-49be-9412-22451e265e5e",
+              "name": "Interactive",
+              "value": "={{ $json.body.Paylaod_data.entry[0].changes[0].value.messages[0].interactive }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1296,
+        1712
+      ],
+      "id": "65a05bb4-3610-48b2-8fbe-82f2eed086e2",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"button\",\n    \"header\": {\n      \"type\": \"image\",\n      \"image\": {\n        \"link\": \"https://i.ibb.co/hRCbZSG1/Gemini-Generated-Image-5cccfh5cccfh5ccc.png\"\n      }\n    },\n    \"body\": {\n      \"text\": \"*Transform Your Business with AI*\\n\\nWe provide comprehensive AI and automation solutions to help businesses scale efficiently.\\n\\n*Our Expertise:*\\n• Lead generation & advertising\\n• AI automation & chatbots\\n• CRM & management systems\\n• Content & social media\\n• Website & funnel development\\n• Expert consultation\\n\\nChoose a category to explore:\"\n    },\n    \"footer\": {\n      \"text\": \"Professional growth solutions\"\n    },\n    \"action\": {\n      \"buttons\": [\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"view_services\",\n            \"title\": \" View Services\"\n          }\n        },\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"talk_expert\",\n            \"title\": \" Talk to Expert\"\n          }\n        }\n      ]\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        0,
+        -32
+      ],
+      "id": "506dc971-21be-4e59-95df-0d36c2603bc0",
+      "name": "Main Menu"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $('Filter').item.json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"Hey 🙂 please choose an option from the menu so I can help you — tap *Talk Now* to speak with an expert.\"\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -64,
+        4192
+      ],
+      "id": "6d136520-f712-4764-b150-8b7f1ed1735b",
+      "name": "Fallback"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"list\",\n    \"body\": {\n      \"text\": \"*Run Ads & Get More Leads*\\n\\nProfessional advertising campaign management across Meta, Google & LinkedIn platforms.\\n\\n*Why Choose Us?*\\n✓ Proven track record with 500+ campaigns\\n✓ Data-driven strategies\\n✓ Expert creative team\\n✓ Transparent reporting\\n✓ Dedicated account manager\\n\\n*All packages include:*\\n• Complete campaign setup\\n• Ad creative design\\n• Audience targeting & optimization\\n• Daily monitoring\\n• Monthly performance reports\\n\\nSelect your advertising solution:\"\n    },\n    \"footer\": {\n      \"text\": \"Lead Masters AI - Advertising Experts\"\n    },\n    \"action\": {\n      \"button\": \"Choose Option\",\n      \"sections\": [\n        {\n          \"title\": \"Advertising Solutions\",\n          \"rows\": [\n            {\n              \"id\": \"meta_ads_package\",\n              \"title\": \"Meta Ads\",\n              \"description\": \"Instagram, Facebook & Threads campaigns\"\n            },\n            {\n              \"id\": \"whatsapp_campaigns\",\n              \"title\": \"WhatsApp Campaigns\",\n              \"description\": \"Direct messaging & broadcast campaigns\"\n            },\n            {\n              \"id\": \"all_platforms_ads\",\n              \"title\": \"All Platforms Ads\",\n              \"description\": \"Meta, Google, LinkedIn & WhatsApp\"\n            }\n          ]\n        },\n        {\n          \"title\": \"Quick Actions\",\n          \"rows\": [\n            {\n              \"id\": \"talk_to_ads_expert\",\n              \"title\": \"Talk to Ads Expert\",\n              \"description\": \"Free consultation call\"\n            },\n            {\n              \"id\": \"back_to_services\",\n              \"title\": \"← Back to Services\",\n              \"description\": \"Return to all services\"\n            }\n          ]\n        }\n      ]\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        0,
+        320
+      ],
+      "id": "6cab6e1c-3f13-4a70-acda-31908dc3404a",
+      "name": "Ads and leads",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"cta_url\",\n    \"body\": {\n      \"text\": \"*Welcome to LeadMasters AI!* 🎉\\n\\nYou are a valuable customer to LeadMasters AI.\\n\\nClick on the link below to visit our official website and discover how we can help grow your business!\\n\\n_We're excited to work with you!_ 🚀\"\n    },\n    \"action\": {\n      \"name\": \"cta_url\",\n      \"parameters\": {\n        \"display_text\": \"Visit Our Website\",\n        \"url\": \"https://leadmasters.ai/\"\n      }\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        0,
+        496
+      ],
+      "id": "a640025a-abd6-46f0-9795-fe9dd3f999ca",
+      "name": "Get started "
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"*Call Request Confirmed* ✅\\n\\nThank you for reaching out!\\n\\nOur support team will contact you *within 4 hours* to discuss your Meta advertising needs.\\n\\nWe've noted your request and look forward to speaking with you soon.\\n\\n_LeadMasters AI Solutions_\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        0,
+        688
+      ],
+      "id": "ca3d419b-ae7a-4b70-a263-207c5c77264f",
+      "name": "Book call"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        304,
+        688
+      ],
+      "id": "67bbc252-bf4b-41e7-848d-5892f65b85ec",
+      "name": "Wait1",
+      "webhookId": "3d441107-07ca-4dad-91b6-e10d7d6f04dd"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"919739212829\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"🔴 *HIGH PRIORITY LEAD ALERT*\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*New Call Request Received*\\n\\n*Lead Details:*\\n👤 Name: {{ $('Filter').item.json.Customer_Data[0].Customer_name }}\\n📱 Mobile: {{ $('Filter').item.json.Customer_Data[0].Customer_number }}\\n\\n*Request Type:* Book a Call\\n*Service Interest:* Meta Ads Campaign\\n*Timestamp:* {{ $now }}\\n*Status:* Awaiting Response\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n⚡ *Action Required:*\\nContact within 4 hours as committed\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*LeadMasters AI Solutions*\\n_Lead Management System_\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        848,
+        688
+      ],
+      "id": "edf0cef3-acef-4f24-a006-94745f353058",
+      "name": "Abdullah Notification "
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"919010767269\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"🔴 *HIGH PRIORITY LEAD ALERT*\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*New Call Request Received*\\n\\n*Lead Details:*\\n👤 Name: {{ $('Filter').item.json.Customer_Data[0].Customer_name }}\\n📱 Mobile: {{ $('Filter').item.json.Customer_Data[0].Customer_number }}\\n\\n*Request Type:* Book a Call\\n*Service Interest:* Meta Ads Campaign\\n*Timestamp:* {{ $now }}\\n*Status:* Awaiting Response\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n⚡ *Action Required:*\\nContact within 4 hours as committed\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*LeadMasters AI Solutions*\\n_Lead Management System_\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        528,
+        688
+      ],
+      "id": "307e9fe4-5240-44d4-8a4c-c29ea683a180",
+      "name": "Vishal Notification"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"button\",\n    \"header\": {\n      \"type\": \"text\",\n      \"text\": \"Social Media Ads Services\"\n    },\n    \"body\": {\n      \"text\": \"*Advertise Across All Major Platforms*\\n\\n*Platforms We Cover:*\\n• Facebook - 3B+ users, advanced targeting\\n• Instagram - Visual storytelling, Stories & Reels\\n• Threads - Text-based engagement, community building\\n• WhatsApp - 98% open rate, direct messaging\\n\\n*Our Services:*\\n• Campaign Strategy & Setup\\n• Creative Ad Design\\n• Audience Targeting\\n• Performance Analytics\\n• A/B Testing & Optimization\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n_Maximize your reach with multi-platform advertising._\"\n    },\n    \"footer\": {\n      \"text\": \"LeadMasters AI Solutions\"\n    },\n    \"action\": {\n      \"buttons\": [\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"get_started_social\",\n            \"title\": \"Get Started\"\n          }\n        },\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"book_call_social\",\n            \"title\": \"Book a Call\"\n          }\n        }\n      ]\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        0,
+        1040
+      ],
+      "id": "cf59608e-6393-4bf1-a097-dda516767db3",
+      "name": "Whatsapp Campagins"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"button\",\n    \"body\": {\n      \"text\": \"*Meta Ads*\\n*Instagram | Facebook | Threads*\\n\\nReach your target audience across Meta's entire ecosystem with professional advertising campaigns.\\n\\n*Platforms:*\\n📸 Instagram - Feed, Stories, Reels\\n📘 Facebook - Feed, Stories, Marketplace\\n🧵 Threads - Text-based content\\n💬 Messenger - Direct messaging\\n\\n*What You Get:*\\n✓ Professional ad creative design\\n✓ Advanced audience targeting\\n✓ Campaign setup & optimization\\n✓ Performance tracking & reports\\n✓ A/B testing & refinement\\n\\n*Perfect For:*\\nE-commerce, Retail, Services, Brand Building, Lead Generation\"\n    },\n    \"footer\": {\n      \"text\": \"Professional Meta advertising\"\n    },\n    \"action\": {\n      \"buttons\": [\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"get_started\",\n            \"title\": \"Get Started\"\n          }\n        },\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"book_call\",\n            \"title\": \"Book Call\"\n          }\n        },\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"back_ads\",\n            \"title\": \"← Back\"\n          }\n        }\n      ]\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        0,
+        864
+      ],
+      "id": "bf60ce0d-f198-4215-bf5e-067e4ed1f827",
+      "name": "Meta ads Instagram , Facebook, whatsapp"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        304,
+        1200
+      ],
+      "id": "0a8f14bc-e8f9-434d-8abe-f2e43e770579",
+      "name": "Wait",
+      "webhookId": "3d441107-07ca-4dad-91b6-e10d7d6f04dd"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"919739212829\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"🔴 *HIGH PRIORITY LEAD ALERT*\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*New Call Request Received*\\n\\n*Lead Details:*\\n👤 Name: {{ $('Filter').item.json.Customer_Data[0].Customer_name }}\\n📱 Mobile: {{ $('Filter').item.json.Customer_Data[0].Customer_number }}\\n\\n*Request Type:* Book a Call\\n*Service Interest:* WhatsApp Campaigns\\n*Timestamp:* {{ $now }}\\n*Status:* Awaiting Response\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n⚡ *Action Required:*\\nContact within 4 hours as committed\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*LeadMasters AI Solutions*\\n_Lead Management System_\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        848,
+        1200
+      ],
+      "id": "5e528ee1-a4fc-4845-92ad-e97d5ade2cc9",
+      "name": "Abdullah Notification 1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"919010767269\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"🔴 *HIGH PRIORITY LEAD ALERT*\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*New Call Request Received*\\n\\n*Lead Details:*\\n👤 Name: {{ $('Filter').item.json.Customer_Data[0].Customer_name }}\\n📱 Mobile: {{ $('Filter').item.json.Customer_Data[0].Customer_number }}\\n\\n*Request Type:* Book a Call\\n*Service Interest:* WhatsApp Campaigns\\n*Timestamp:* {{ $now }}\\n*Status:* Awaiting Response\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n⚡ *Action Required:*\\nContact within 4 hours as committed\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*LeadMasters AI Solutions*\\n_Lead Management System_\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        528,
+        1200
+      ],
+      "id": "024711ed-1b65-4a49-a333-c13704d9ec33",
+      "name": "Vishal Notification1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"*Call Request Confirmed* ✅\\n\\nThank you for reaching out!\\n\\nOur support team will contact you *within 4 hours* to discuss your WhatsApp Campaign needs.\\n\\nWe've noted your request and look forward to speaking with you soon.\\n\\n_LeadMasters AI Solutions_\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        0,
+        1200
+      ],
+      "id": "dadf1642-076f-4003-bd45-658f40e4cac9",
+      "name": "Book call whatsapp campagins"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"list\",\n    \"body\": {\n      \"text\": \"*Lead Masters AI Solutions*\\n\\nOur Complete Service Portfolio\\n\\nWe provide end-to-end AI and automation solutions to help businesses scale efficiently.\\n\\nSelect any service to learn more about features, pricing, and implementation.\"\n    },\n    \"footer\": {\n      \"text\": \"Trusted AI & automation partner\"\n    },\n    \"action\": {\n      \"button\": \"Browse Services\",\n      \"sections\": [\n        {\n          \"title\": \"Marketing & Leads\",\n          \"rows\": [\n            {\n              \"id\": \"service_ads\",\n              \"title\": \"Run Ads & Get Leads\",\n              \"description\": \"Meta\"\n            }\n          ]\n        },\n        {\n          \"title\": \"Automation & AI\",\n          \"rows\": [\n            {\n              \"id\": \"Whatsapp_chatBots\",\n              \"title\": \"Whatsapp ChatBots\",\n              \"description\": \"WhatsApp & web chatbots\"\n            },\n            {\n              \"id\": \"service_crm\",\n              \"title\": \"CRM & Lead Management\",\n              \"description\": \"Sales pipeline automation\"\n            }\n          ]\n        },\n        {\n          \"title\": \"Content & Web\",\n          \"rows\": [\n            {\n              \"id\": \"service_social\",\n              \"title\": \"Social Media & Content\",\n              \"description\": \"Automated posting & AI content\"\n            },\n            {\n              \"id\": \"service_website\",\n              \"title\": \"Website / Funnel Setup\",\n              \"description\": \"High-converting websites\"\n            }\n          ]\n        },\n        {\n          \"title\": \"Consultation\",\n          \"rows\": [\n            {\n              \"id\": \"talk_expert\",\n              \"title\": \"Talk to Growth Expert\",\n              \"description\": \"Free 30-min strategy session\"\n            }\n          ]\n        },\n        {\n          \"title\": \"Navigation\",\n          \"rows\": [\n            {\n              \"id\": \"main_menu\",\n              \"title\": \"Back to Main Menu\",\n              \"description\": \"Return to main menu\"\n            }\n          ]\n        }\n      ]\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        0,
+        160
+      ],
+      "id": "09848523-4e7d-4310-affa-9e7de3763670",
+      "name": "Browse Services  MENU"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=  {\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"button\",\n    \"header\": {\n      \"type\": \"text\",\n      \"text\": \"Social Media Ads Services\"\n    },\n    \"body\": {\n      \"text\": \"*Advertise Across All Major Platforms*\\n\\n*Platforms We Cover:*\\n• Facebook - 3B+ users, advanced targeting\\n• Instagram - Visual storytelling, Stories & Reels\\n• Threads - Text-based engagement, community building\\n• WhatsApp - 98% open rate, direct messaging\\n\\n*Our Services:*\\n• Campaign Strategy & Setup\\n• Creative Ad Design\\n• Audience Targeting\\n• Performance Analytics\\n• A/B Testing & Optimization\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n_Maximize your reach with multi-platform advertising._\"\n    },\n    \"footer\": {\n      \"text\": \"LeadMasters AI Solutions\"\n    },\n    \"action\": {\n      \"buttons\": [\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"get_started\",\n            \"title\": \"Get Started\"\n          }\n        },\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"book_call_social\",\n            \"title\": \"Book a Call\"\n          }\n        }\n      ]\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        0,
+        1392
+      ],
+      "id": "eac80c63-b819-4d45-bb82-725427d9079d",
+      "name": "All Platform ads"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        256,
+        1584
+      ],
+      "id": "d8df4a89-e2d7-4002-9bf6-d4ee36a1fe53",
+      "name": "Wait2",
+      "webhookId": "3d441107-07ca-4dad-91b6-e10d7d6f04dd"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"919739212829\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"🔴 *HIGH PRIORITY LEAD ALERT*\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*New Call Request Received*\\n\\n*Lead Details:*\\n👤 Name: {{ $('Filter').item.json.Customer_Data[0].Customer_name }}\\n📱 Mobile: {{ $('Filter').item.json.Customer_Data[0].Customer_number }}\\n\\n*Request Type:* Book a Call\\n*Service Interest:* Social Media Ads\\nFacebook, Instagram, Threads & WhatsApp\\n*Timestamp:* {{ $now }}\\n*Status:* Awaiting Response\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n⚡ *Action Required:*\\nContact within 4 hours as committed\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*LeadMasters AI Solutions*\\n_Lead Management System_\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        832,
+        1584
+      ],
+      "id": "dd6ff2ad-d963-4dfe-83d0-bf30d17eb780",
+      "name": "Abdullah Notification 2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"919010767269\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"🔴 *HIGH PRIORITY LEAD ALERT*\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*New Call Request Received*\\n\\n*Lead Details:*\\n👤 Name: {{ $('Filter').item.json.Customer_Data[0].Customer_name }}\\n📱 Mobile: {{ $('Filter').item.json.Customer_Data[0].Customer_number }}\\n\\n*Request Type:* Book a Call\\n*Service Interest:* Social Media Ads\\nFacebook, Instagram, Threads & WhatsApp\\n*Timestamp:* {{ $now }}\\n*Status:* Awaiting Response\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n⚡ *Action Required:*\\nContact within 4 hours as committed\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*LeadMasters AI Solutions*\\n_Lead Management System_\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        512,
+        1584
+      ],
+      "id": "e9287fb6-53e9-4502-90c0-8d072f5eecc4",
+      "name": "Vishal Notification2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"*Call Request Confirmed* ✅\\n\\nThank you for reaching out!\\n\\nOur support team will contact you *within 4 hours* to discuss your WhatsApp Campaign needs.\\n\\nWe've noted your request and look forward to speaking with you soon.\\n\\n_LeadMasters AI Solutions_\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -16,
+        1584
+      ],
+      "id": "068cdc32-7343-49c4-94b2-449188ca1a28",
+      "name": "Book call All social Media ad service "
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"button\",\n    \"header\": {\n      \"type\": \"text\",\n      \"text\": \"WhatsApp Chatbot Services\"\n    },\n    \"body\": {\n      \"text\": \"*Automate Customer Communication 24/7*\\n\\n*Key Features:*\\n• Instant Auto-Replies\\n• AI-Powered Conversations\\n• Multi-Language Support\\n• Lead Qualification\\n• Order Tracking & Updates\\n\\n*Our Solutions:*\\n• WhatsApp Business Chatbots\\n• Web Chat Integration\\n• Custom Workflow Automation\\n• CRM Integration\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n_Enhance customer experience with intelligent automation._\"\n    },\n    \"footer\": {\n      \"text\": \"LeadMasters AI Solutions\"\n    },\n    \"action\": {\n      \"buttons\": [\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"get_started\",\n            \"title\": \"Get Started\"\n          }\n        },\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"book_call_chatbot\",\n            \"title\": \"Book a Call\"\n          }\n        }\n      ]\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -16,
+        1824
+      ],
+      "id": "d57796ad-bb01-4343-b8ff-ee704f1d9396",
+      "name": "Whatsapp ChatBot"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        2000
+      ],
+      "id": "e30dfb99-e995-4905-bcf1-dbae4782a171",
+      "name": "Wait3",
+      "webhookId": "3d441107-07ca-4dad-91b6-e10d7d6f04dd"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"919739212829\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"🔴 *HIGH PRIORITY LEAD ALERT*\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*New Call Request Received*\\n\\n*Lead Details:*\\n👤 Name: {{ $('Filter').item.json.Customer_Data[0].Customer_name }}\\n📱 Mobile: {{ $('Filter').item.json.Customer_Data[0].Customer_number }}\\n\\n*Request Type:* Book a Call\\n*Service Interest:* Whatsapp Auto reply / chatbot \\n*Timestamp:* {{ $now }}\\n*Status:* Awaiting Response\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n⚡ *Action Required:*\\nContact within 4 hours as committed\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*LeadMasters AI Solutions*\\n_Lead Management System_\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        816,
+        2000
+      ],
+      "id": "1a839e0d-f782-4fec-b81a-d9f06c515341",
+      "name": "Abdullah Notification 3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"919010767269\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"🔴 *HIGH PRIORITY LEAD ALERT*\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*New Call Request Received*\\n\\n*Lead Details:*\\n👤 Name: {{ $('Filter').item.json.Customer_Data[0].Customer_name }}\\n📱 Mobile: {{ $('Filter').item.json.Customer_Data[0].Customer_number }}\\n\\n*Request Type:* Book a Call\\n*Service Interest:* Whatsapp Auto reply / chatbot \\n*Timestamp:* {{ $now }}\\n*Status:* Awaiting Response\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n⚡ *Action Required:*\\nContact within 4 hours as committed\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*LeadMasters AI Solutions*\\n_Lead Management System_\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        496,
+        2000
+      ],
+      "id": "1f390e74-2565-408d-850b-9fd40df3f370",
+      "name": "Vishal Notification3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"*Call Request Confirmed* ✅\\n\\nThank you for reaching out!\\n\\nOur support team will contact you *within 4 hours* to discuss your WhatsApp Chatbot & Automation needs.\\n\\nWe've noted your request and look forward to speaking with you soon.\\n\\n_LeadMasters AI Solutions_\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -32,
+        2000
+      ],
+      "id": "97ba57d9-6652-487c-8cde-5409de3d4e96",
+      "name": "Book call whatsapp chatbot"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        2448
+      ],
+      "id": "a97c48e9-52e6-49e6-9199-de93e02d053c",
+      "name": "Wait4",
+      "webhookId": "3d441107-07ca-4dad-91b6-e10d7d6f04dd"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"919739212829\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"🔴 *HIGH PRIORITY LEAD ALERT*\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*New Call Request Received*\\n\\n*Lead Details:*\\n👤 Name: {{ $('Filter').item.json.Customer_Data[0].Customer_name }}\\n📱 Mobile: {{ $('Filter').item.json.Customer_Data[0].Customer_number }}\\n\\n*Request Type:* Book a Call\\n*Service Interest:* CRM & Lead Management needs.\\n*Timestamp:* {{ $now }}\\n*Status:* Awaiting Response\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n⚡ *Action Required:*\\nContact within 4 hours as committed\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*LeadMasters AI Solutions*\\n_Lead Management System_\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        800,
+        2448
+      ],
+      "id": "79db8dbc-d705-4bfb-b9ed-f62d6e944a56",
+      "name": "Abdullah Notification 4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"919010767269\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"🔴 *HIGH PRIORITY LEAD ALERT*\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*New Call Request Received*\\n\\n*Lead Details:*\\n👤 Name: {{ $('Filter').item.json.Customer_Data[0].Customer_name }}\\n📱 Mobile: {{ $('Filter').item.json.Customer_Data[0].Customer_number }}\\n\\n*Request Type:* Book a Call\\n*Service Interest:* CRM & Lead Management needs. \\n*Timestamp:* {{ $now }}\\n*Status:* Awaiting Response\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n⚡ *Action Required:*\\nContact within 4 hours as committed\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*LeadMasters AI Solutions*\\n_Lead Management System_\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        480,
+        2448
+      ],
+      "id": "c9963472-4bb7-4eed-969c-6d8aa5df1a92",
+      "name": "Vishal Notification4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"button\",\n    \"header\": {\n      \"type\": \"text\",\n      \"text\": \"CRM & Lead Management Services\"\n    },\n    \"body\": {\n      \"text\": \"*Streamline Your Sales & Customer Management*\\n\\n*Key Features:*\\n• Centralized Customer Database\\n• Lead Tracking & Scoring\\n• Automated Follow-ups\\n• Sales Pipeline Management\\n• Performance Analytics\\n\\n*Our Solutions:*\\n• Custom CRM Setup\\n• Lead Capture Automation\\n• WhatsApp CRM Integration\\n• Sales Team Collaboration Tools\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n_Organize, track, and convert leads efficiently._\"\n    },\n    \"footer\": {\n      \"text\": \"LeadMasters AI Solutions\"\n    },\n    \"action\": {\n      \"buttons\": [\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"get_started\",\n            \"title\": \"Get Started\"\n          }\n        },\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"book_call_crm\",\n            \"title\": \"Book a Call\"\n          }\n        }\n      ]\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -32,
+        2224
+      ],
+      "id": "9c9ec2d4-66ae-4925-9b87-3fbb9b8fba72",
+      "name": "CRM "
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"*Call Request Confirmed* ✅\\n\\nThank you for reaching out!\\n\\nOur support team will contact you *within 4 hours* to discuss your CRM & Lead Management needs.\\n\\nWe've noted your request and look forward to speaking with you soon.\\n\\n_LeadMasters AI Solutions_\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -48,
+        2448
+      ],
+      "id": "8b4dd05d-94dd-4dc2-b879-3fa3a19263c3",
+      "name": "Book call CRM "
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"button\",\n    \"header\": {\n      \"type\": \"text\",\n      \"text\": \"Social Media & Content Services\"\n    },\n    \"body\": {\n      \"text\": \"*Automate Your Social Media Presence*\\n\\n*Key Features:*\\n• AI-Generated Content & Images\\n• One-Click Multi-Platform Posting\\n• Automated Scheduling\\n• Content Calendar Management\\n• Performance Analytics\\n\\n*Platforms Supported:*\\n• Instagram\\n• Facebook\\n• Threads\\n• LinkedIn\\n\\n*Our Solutions:*\\n• AI Content Creation\\n• Cross-Platform Publishing\\n• Smart Scheduling\\n• Brand Consistency Tools\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n_Create once, post everywhere - Save time, stay consistent._\"\n    },\n    \"footer\": {\n      \"text\": \"LeadMasters AI Solutions\"\n    },\n    \"action\": {\n      \"buttons\": [\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"get_started\",\n            \"title\": \"Get Started\"\n          }\n        },\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"book_call_content\",\n            \"title\": \"Book a Call\"\n          }\n        }\n      ]\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -32,
+        2672
+      ],
+      "id": "890019e0-1df6-4a09-8ef9-869373481b1c",
+      "name": "Social media Posting "
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        2912
+      ],
+      "id": "9072569c-5456-455c-b901-23633c511ee3",
+      "name": "Wait5",
+      "webhookId": "3d441107-07ca-4dad-91b6-e10d7d6f04dd"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"919739212829\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"🔴 *HIGH PRIORITY LEAD ALERT*\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*New Call Request Received*\\n\\n*Lead Details:*\\n👤 Name: {{ $('Filter').item.json.Customer_Data[0].Customer_name }}\\n📱 Mobile: {{ $('Filter').item.json.Customer_Data[0].Customer_number }}\\n\\n*Request Type:* Book a Call\\n*Service Interest:* Social Media & Content Automation.\\n*Timestamp:* {{ $now }}\\n*Status:* Awaiting Response\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n⚡ *Action Required:*\\nContact within 4 hours as committed\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*LeadMasters AI Solutions*\\n_Lead Management System_\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        816,
+        2912
+      ],
+      "id": "0a953c23-9905-4833-9a7a-68fb21663c2a",
+      "name": "Abdullah Notification 5"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"919010767269\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"🔴 *HIGH PRIORITY LEAD ALERT*\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*New Call Request Received*\\n\\n*Lead Details:*\\n👤 Name: {{ $('Filter').item.json.Customer_Data[0].Customer_name }}\\n📱 Mobile: {{ $('Filter').item.json.Customer_Data[0].Customer_number }}\\n\\n*Request Type:* Book a Call\\n*Service Interest:* Social Media & Content Automation. \\n*Timestamp:* {{ $now }}\\n*Status:* Awaiting Response\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n⚡ *Action Required:*\\nContact within 4 hours as committed\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*LeadMasters AI Solutions*\\n_Lead Management System_\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        496,
+        2912
+      ],
+      "id": "25d96ed0-fb7b-4ae1-9961-179312cdfe2c",
+      "name": "Vishal Notification5"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"*Call Request Confirmed* ✅\\n\\nThank you for reaching out!\\n\\nOur support team will contact you *within 4 hours* to discuss your Social Media & Content Automation needs.\\n\\nWe've noted your request and look forward to speaking with you soon.\\n\\n_LeadMasters AI Solutions_\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -32,
+        2912
+      ],
+      "id": "e6f69187-da4e-4c63-a066-52c792efc837",
+      "name": "Book call Social media Posting "
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"button\",\n    \"header\": {\n      \"type\": \"text\",\n      \"text\": \"Website Development Services\"\n    },\n    \"body\": {\n      \"text\": \"*Build High-Converting Websites*\\n\\n*Key Features:*\\n• Responsive Design (Mobile & Desktop)\\n• Fast Loading Speed\\n• SEO Optimized\\n• Lead Capture Forms\\n• Analytics Integration\\n\\n*Website Types:*\\n• Business Websites\\n• E-commerce Stores\\n• Landing Pages\\n• Portfolio Sites\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n_Transform visitors into customers with professional websites._\"\n    },\n    \"footer\": {\n      \"text\": \"LeadMasters AI Solutions\"\n    },\n    \"action\": {\n      \"buttons\": [\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"get_started\",\n            \"title\": \"Get Started\"\n          }\n        },\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"book_call_website\",\n            \"title\": \"Book a Call\"\n          }\n        }\n      ]\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -32,
+        3168
+      ],
+      "id": "ad031ad0-297b-4a58-8aa4-ba33aa76a13d",
+      "name": "Website services"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        3440
+      ],
+      "id": "70809865-df32-49ad-9736-222a9d88f1d5",
+      "name": "Wait6",
+      "webhookId": "3d441107-07ca-4dad-91b6-e10d7d6f04dd"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"919739212829\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"🔴 *HIGH PRIORITY LEAD ALERT*\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*New Call Request Received*\\n\\n*Lead Details:*\\n👤 Name: {{ $('Filter').item.json.Customer_Data[0].Customer_name }}\\n📱 Mobile: {{ $('Filter').item.json.Customer_Data[0].Customer_number }}\\n\\n*Request Type:* Book a Call\\n*Service Interest:* Website Development\\n*Timestamp:* {{ $now }}\\n*Status:* Awaiting Response\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n⚡ *Action Required:*\\nContact within 4 hours as committed\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*LeadMasters AI Solutions*\\n_Lead Management System_\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        784,
+        3440
+      ],
+      "id": "001d402f-6b59-48d1-8b80-d766c3a4deba",
+      "name": "Abdullah Notification 6"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"919010767269\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"🔴 *HIGH PRIORITY LEAD ALERT*\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*New Call Request Received*\\n\\n*Lead Details:*\\n👤 Name: {{ $('Filter').item.json.Customer_Data[0].Customer_name }}\\n📱 Mobile: {{ $('Filter').item.json.Customer_Data[0].Customer_number }}\\n\\n*Request Type:* Book a Call\\n*Service Interest:* Website Development\\n*Timestamp:* {{ $now }}\\n*Status:* Awaiting Response\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n⚡ *Action Required:*\\nContact within 4 hours as committed\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n*LeadMasters AI Solutions*\\n_Lead Management System_\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        464,
+        3440
+      ],
+      "id": "072a0f19-74c8-44aa-9af6-68f543b413cf",
+      "name": "Vishal Notification6"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"*Call Request Confirmed* ✅\\n\\nThank you for reaching out!\\n\\nOur support team will contact you *within 4 hours* to discuss your Website Development needs.\\n\\nWe've noted your request and look forward to speaking with you soon.\\n\\n_LeadMasters AI Solutions_\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -64,
+        3440
+      ],
+      "id": "7f78f30f-25c3-401f-a0ca-a63a9f9983c9",
+      "name": "Book call Website services"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"button\",\n    \"header\": {\n      \"type\": \"text\",\n      \"text\": \"Talk To Our Experts\"\n    },\n    \"body\": {\n      \"text\": \"*LeadMasters AI Experts*\\n\\nTell us your goal and we will share a clear action plan.\\n\\n*We can help with:*\\n• Ads: Facebook + Instagram\\n• WhatsApp campaigns + automation\\n• Monthly social content scheduling\\n• CRM setup and lead tracking\\n• Growth strategy and ROI improvement\\n\\n*You get in 30 minutes:*\\n• Audit + quick wins\\n• Recommended next steps\\n• Pricing guidance (no pressure)\\n\\n*Availability:* Mon–Sat\\n*Response:* within 4 hours\"\n    },\n    \"footer\": {\n      \"text\": \"LeadMasters AI Solutions\"\n    },\n    \"action\": {\n      \"buttons\": [\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"talk_now\",\n            \"title\": \"Talk Now\"\n          }\n        }\n      ]\n    }\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -80,
+        3696
+      ],
+      "id": "aa330aa9-226d-4b73-936c-9e5f7e2f69db",
+      "name": "Talk To expert"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"✨ *Your request is confirmed*\\n\\nThank you for choosing *LeadMasters AI*.\\n\\nYour request to talk with an expert has been successfully noted.\\nYou will receive a call from our specialist *within 4 hours* (Mon–Sat).\\n\\nWe look forward to understanding your business goals and assisting you.\\n\\n— LeadMasters AI Solutions\"\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -64,
+        3920
+      ],
+      "id": "c2ad6244-d4f4-4e79-bbbc-80c1b1925da9",
+      "name": "Talk now"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        176,
+        3920
+      ],
+      "id": "0dc647b5-54f3-431b-9582-b3270d062cee",
+      "name": "Wait7",
+      "webhookId": "3d441107-07ca-4dad-91b6-e10d7d6f04dd"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"919739212829\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"📞 *New Call Booking*\\n\\n*Customer:* {{ $('Filter').item.json.Customer_Data[0].Customer_name || 'N/A' }}\\n*Phone:* {{ $('Filter').item.json.Customer_Data[0].Customer_number }}\\n*Business:* {{ $('Filter').item.json.Business_name || 'N/A' }}\\n*Service:* Client wants to talk with an expert about business\\n\\n⏱️ Please assign an expert and call within *4 hours*.\"\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        752,
+        3920
+      ],
+      "id": "b348ad29-119d-40f1-9acb-24eb2a7dbc71",
+      "name": "Abdullah Notification 8"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"919010767269\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"📞 *New Call Booking*\\n\\n*Customer:* {{ $('Filter').item.json.Customer_Data[0].Customer_name || 'N/A' }}\\n*Phone:* {{ $('Filter').item.json.Customer_Data[0].Customer_number }}\\n*Business:* {{ $('Filter').item.json.Business_name || 'N/A' }}\\n*Service:* Client wants to talk with an expert about business\\n\\n⏱️ Please assign an expert and call within *4 hours*.\"\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        432,
+        3920
+      ],
+      "id": "583951be-915b-4eef-b7a0-a7495befadc4",
+      "name": "Vishal Notification7"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"button\",\n    \"header\": {\n      \"type\": \"text\",\n      \"text\": \"Meta Ads Management\"\n    },\n    \"body\": {\n      \"text\": \"*Run High-ROI Facebook & Instagram Ads*\\n\\n*What We Do:*\\n• Campaign Strategy & Setup\\n• Audience Research & Targeting\\n• Ad Creatives & Copywriting\\n• Conversion Tracking Setup\\n• Daily Monitoring & Optimization\\n\\n*Ad Types We Run:*\\n• Lead Generation Ads\\n• Website Traffic Ads\\n• Sales & Conversion Ads\\n• Retargeting Ads\\n• Brand Awareness Ads\\n\\n━━━━━━━━━━━━━━━━━━━━━\\n_Scale your business with data-driven Meta advertising._\"\n    },\n    \"footer\": {\n      \"text\": \"LeadMasters AI Solutions\"\n    },\n    \"action\": {\n      \"buttons\": [\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"get_started\",\n            \"title\": \"Get Started\"\n          }\n        },\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"meta_ads_book_call\",\n            \"title\": \"Book a Call\"\n          }\n        }\n      ]\n    }\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        256,
+        320
+      ],
+      "id": "f4e73da0-502a-4b46-aa65-768a801c089e",
+      "name": "Ads and leads1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer EAAHkrrLbZAycBQeytnTfJZCr3ZBieGV71yWvZBJhCOwKtQpZCRgex1s75MxfgbWyW4zB6ZBJN2KH4CGqRu2ET4fD6e1K2oj9SvqgOkF8hx1b7wPhhL5kh1g1f664hn7D7AoDH5lOHO2eWVLlLwP9PoOxPmLyTzNTX8kPJwwRBBaTudZAoN0VxGl8B7YwpJQwbyiLaGQlnQnQTmiujZCVUgFF1gRZCnAUSRIWa4kcY8b8m"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $('Webhook').item.json.body.Customer_Input[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"button\",\n    \"header\": {\n      \"type\": \"image\",\n      \"image\": {\n        \"link\": \"https://i.ibb.co/hRCbZSG1/Gemini-Generated-Image-5cccfh5cccfh5ccc.png\"\n      }\n    },\n    \"body\": {\n      \"text\": \"*Transform Your Business with AI*\\n\\nWe provide comprehensive AI and automation solutions to help businesses scale efficiently.\\n\\n*Our Expertise:*\\n• Lead generation & advertising\\n• AI automation & chatbots\\n• CRM & management systems\\n• Content & social media\\n• Website & funnel development\\n• Expert consultation\\n\\nChoose a category to explore:\"\n    },\n    \"footer\": {\n      \"text\": \"Professional growth solutions\"\n    },\n    \"action\": {\n      \"buttons\": [\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"view_services\",\n            \"title\": \" View Services\"\n          }\n        },\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"talk_expert\",\n            \"title\": \" Talk to Expert\"\n          }\n        }\n      ]\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        192,
+        4192
+      ],
+      "id": "f0e4c2fd-e14e-4b4f-bf6d-7c52d7e21c0c",
+      "name": "Main Menu1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.Customer_Data?.[0]?.Customer_Message && !$json.Interactive && ['hi','hlo','hello','hy','hyy','gm','whatsup','hey','hii','start'].includes(String($json.Customer_Data[0].Customer_Message).toLowerCase().trim()) }}",
+                    "rightValue": "={{ $json.Customer_Data[0].Customer_Message }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "94030160-6ccc-45a8-8486-db12a41952e5"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Main_menu"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "58d5ff1b-4f5e-410f-9f6f-1ad0483b63ca",
+                    "leftValue": "back_to_main",
+                    "rightValue": "={{ $('Webhook').item.json.body.Button_reply.list_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Main_menu"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "79a5c679-0e38-4380-9ef0-889dc228327a",
+                    "leftValue": "view_services",
+                    "rightValue": "={{ $json.Interactive.button_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "view_services"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "2867695a-6fa4-456f-9d87-c6a3a9ee56d0",
+                    "leftValue": "=service_ads",
+                    "rightValue": "={{ $json.Interactive.list_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "service_ads"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "66919c39-664d-49a3-8431-3882445ade02",
+                    "leftValue": "={{ $json.Interactive.list_reply.id }}",
+                    "rightValue": "meta_ads_package",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Meta Ads Package"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "26dfa2e5-9174-4eb0-b8b4-75074197d8d5",
+                    "leftValue": "={{ $json.Interactive.button_reply.id }}",
+                    "rightValue": "get_started",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Get Started"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "20d513ed-9312-44e6-9e98-50f7c9bd7cb0",
+                    "leftValue": "back_ads",
+                    "rightValue": "={{ $json.Interactive.button_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Back_ads"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "e8e2b5ba-6259-48f9-aed2-8680cd201bbc",
+                    "leftValue": "meta_ads_book_call",
+                    "rightValue": "={{ $json.Interactive.button_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Book Call"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d628df20-85a1-43e1-a82f-32cabc52e31b",
+                    "leftValue": "whatsapp_campaigns",
+                    "rightValue": "={{ $json.Interactive.list_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "whatsapp_campaigns"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ce02adc1-70ea-46d2-a363-a8106e526b98",
+                    "leftValue": "book_call_whatsapp",
+                    "rightValue": "={{ $json.Interactive.button_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "book_call_whatsapp"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "16a7b525-e69c-46b0-9bb4-81eb8875c6a6",
+                    "leftValue": "all_platforms_ads",
+                    "rightValue": "={{ $json.Interactive.list_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "all_platforms_ads"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ad35bf06-b55d-4c36-a509-df603ccbc89e",
+                    "leftValue": "book_call_social",
+                    "rightValue": "={{ $json.Interactive.button_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "book_call_social"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "a4eb2375-eb93-4087-b8d5-0f2c40bfcce5",
+                    "leftValue": "back_to_services",
+                    "rightValue": "={{ $json.Interactive.list_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "=← Back to Services"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "07c2880b-a19a-45ff-bffb-bf00f37bf131",
+                    "leftValue": "main_menu",
+                    "rightValue": "={{ $json.Interactive.list_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": " Back to Main Menu"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6d631c83-b491-4426-8684-b71f54182d70",
+                    "leftValue": "Whatsapp_chatBots",
+                    "rightValue": "={{ $json.Interactive.list_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "AI chatbots"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "9343b26c-fd1d-4a68-a950-6482346ae3b4",
+                    "leftValue": "book_call_chatbot",
+                    "rightValue": "={{ $json.Interactive.button_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Book call  Chatbot"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6c96d09f-51cb-4e6f-9434-ff0f9d15d922",
+                    "leftValue": "service_crm",
+                    "rightValue": "={{ $json.Interactive.list_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CRM & Lead Management"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "382dfc68-122a-4c29-bd66-7ec1c57437b7",
+                    "leftValue": "={{ $json.Interactive.button_reply.id }}",
+                    "rightValue": "book_call_crm",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Book_call_crm"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d0003aea-7644-4da7-bf6c-d0f0730b2a01",
+                    "leftValue": "service_social",
+                    "rightValue": "={{ $json.Interactive.list_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Social Media & Content"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "af8d0e29-a7b6-4ff2-b313-1f0e8857db15",
+                    "leftValue": "book_call_content",
+                    "rightValue": "={{ $json.Interactive.button_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "book_call  Social media content"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7bf08c61-7799-4196-9be5-8f57b1c3e9ed",
+                    "leftValue": "service_website",
+                    "rightValue": "={{ $json.Interactive.list_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Web Site Service"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "b34d9398-8d4a-4cd7-86ab-f67b0f24ad89",
+                    "leftValue": "book_call_website",
+                    "rightValue": "={{ $json.Interactive.button_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Book call Website service "
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "63e6fe31-f627-4431-8135-a0a9e3da9b8a",
+                    "leftValue": "talk_expert",
+                    "rightValue": "={{ $json.Interactive.button_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Talk to Expert"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d9894db6-0425-4a7a-b90b-65922426e302",
+                    "leftValue": "talk_now",
+                    "rightValue": "={{ $json.Interactive.button_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Talk now"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "a5c91f73-324e-4e32-a9c1-458c569c0da5",
+                    "leftValue": "talk_expert",
+                    "rightValue": "={{ $json.Interactive.list_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Talk with expert from MENU"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ccb85e90-6c70-4dfb-ba31-90597a3d2850",
+                    "leftValue": "Fallback",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Fallback"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "fallbackOutput": 25
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -912,
+        1344
+      ],
+      "id": "07592ce6-0003-48ce-813b-6b6559bc353f",
+      "name": "Switch",
+      "alwaysOutputData": false
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "jashu104.app.n8n.cloud",
+            "user-agent": "axios/1.12.0",
+            "content-length": "1976",
+            "accept": "application/json,text/html,application/xhtml+xml,application/xml,text/*;q=0.9, image/*;q=0.8, */*;q=0.7",
+            "accept-encoding": "gzip, br",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "4.182.128.108",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "DE",
+            "cf-ray": "9c5eae02a684dc94-FRA",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "x-forwarded-for": "4.182.128.108, 172.71.148.165",
+            "x-forwarded-host": "jashu104.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-11-cb7f6dc87-xzb59",
+            "x-is-trusted": "yes",
+            "x-real-ip": "4.182.128.108"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "Business Data": [
+              {
+                "Business_name": "LeadmastersAI",
+                "Whatsapp_Number": "916366245864",
+                "Access_Token": "EAAHkrrLbZAycBQtupQbaDlZBWTEtbZAIQzqdQPfzy5dlLPgTLwdeYlqJti9VqT7RWfzaurDiKFRSYZCbXPNoHGRn0Fg5ZCOfKgUas7oSsvRzWRsOcsxClVNrFhHOjfr7hY5lhDoPWOw7CfCKBkXY98gZC9ElmiDyfLbeMwQpa1P0xOnJm0FZAOAqH3Oji9ZBsSKWoBsJubEVGJ7sCqVwfwqp0qXpNAuUgNBeTzZCHZCrxz",
+                "Endpoint": "459071077295718",
+                "Bussiness_Data": "Name: LeadMasters.ai\nFounded: Around 2024 (enterprise tech startup) \nInc42 Media\n\nWhat it is:\nLeadMasters.ai is an AI-driven lead generation and marketing automation platform that helps businesses attract and convert prospects using intelligent data insights and automated campaigns. \nLeadMasters\n+1\n\nCore Focus:\n\nAI-powered lead generation\n\nAutomated ad campaign analysis & optimization\n\nMarketing social media automation\n\nData-driven insights for better sales outcomes \nLeadMasters\n+1\n\nHeadquarters / Operations:\n\nCompany is Dubai-registered but operates from Hyderabad, Telangana, India (according to job listing info). \nFoundit\n\nContact / Support (as listed on official site):\n\nOften shows info like:\n\nsupport@leadmasters.ai\n\nPhone contact with a +91 (India) prefix\n— indicating Indian operational presence. \nLeadMasters",
+                "rag_db": null,
+                "webhookUrl": "https://jashu104.app.n8n.cloud/webhook/LeadmasterAI"
+              }
+            ],
+            "Customer_Input": [
+              {
+                "Business_number": "916366245864",
+                "Customer_name": "Jashwanth",
+                "Customer_number": "919010767269",
+                "Customer_Message": "Hlo"
+              }
+            ],
+            "Paylaod_data": {
+              "object": "whatsapp_business_account",
+              "entry": [
+                {
+                  "id": "441715192366179",
+                  "changes": [
+                    {
+                      "value": {
+                        "messaging_product": "whatsapp",
+                        "metadata": {
+                          "display_phone_number": "916366245864",
+                          "phone_number_id": "459071077295718"
+                        },
+                        "contacts": [
+                          {
+                            "profile": {
+                              "name": "Jashwanth"
+                            },
+                            "wa_id": "919010767269"
+                          }
+                        ],
+                        "messages": [
+                          {
+                            "from": "919010767269",
+                            "id": "wamid.HBgMOTE5MDEwNzY3MjY5FQIAEhggQUMxNkM1QTNGNkJFOEE4NTE0MDczQ0IzNUY5QjhDQTQA",
+                            "timestamp": "1769752095",
+                            "text": {
+                              "body": "Hlo"
+                            },
+                            "type": "text"
+                          }
+                        ]
+                      },
+                      "field": "messages"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "webhookUrl": "https://jashu104.app.n8n.cloud/webhook/LeadmasterAI",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fallback": {
+      "main": [
+        [
+          {
+            "node": "Main Menu1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book call": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Vishal Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vishal Notification": {
+      "main": [
+        [
+          {
+            "node": "Abdullah Notification ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Vishal Notification1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vishal Notification1": {
+      "main": [
+        [
+          {
+            "node": "Abdullah Notification 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book call whatsapp campagins": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "Vishal Notification2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vishal Notification2": {
+      "main": [
+        [
+          {
+            "node": "Abdullah Notification 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book call All social Media ad service ": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait3": {
+      "main": [
+        [
+          {
+            "node": "Vishal Notification3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vishal Notification3": {
+      "main": [
+        [
+          {
+            "node": "Abdullah Notification 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book call whatsapp chatbot": {
+      "main": [
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait4": {
+      "main": [
+        [
+          {
+            "node": "Vishal Notification4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vishal Notification4": {
+      "main": [
+        [
+          {
+            "node": "Abdullah Notification 4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book call CRM ": {
+      "main": [
+        [
+          {
+            "node": "Wait4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait5": {
+      "main": [
+        [
+          {
+            "node": "Vishal Notification5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vishal Notification5": {
+      "main": [
+        [
+          {
+            "node": "Abdullah Notification 5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book call Social media Posting ": {
+      "main": [
+        [
+          {
+            "node": "Wait5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait6": {
+      "main": [
+        [
+          {
+            "node": "Vishal Notification6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vishal Notification6": {
+      "main": [
+        [
+          {
+            "node": "Abdullah Notification 6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book call Website services": {
+      "main": [
+        [
+          {
+            "node": "Wait6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Talk now": {
+      "main": [
+        [
+          {
+            "node": "Wait7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait7": {
+      "main": [
+        [
+          {
+            "node": "Vishal Notification7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vishal Notification7": {
+      "main": [
+        [
+          {
+            "node": "Abdullah Notification 8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ads and leads": {
+      "main": [
+        [
+          {
+            "node": "Ads and leads1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Main Menu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Main Menu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Browse Services  MENU",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ads and leads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Meta ads Instagram , Facebook, whatsapp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get started ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ads and leads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Book call",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Whatsapp Campagins",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Book call whatsapp campagins",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "All Platform ads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Book call All social Media ad service ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Browse Services  MENU",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Main Menu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Whatsapp ChatBot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Book call whatsapp chatbot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "CRM ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Book call CRM ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Social media Posting ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Book call Social media Posting ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Website services",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Book call Website services",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Talk To expert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Talk now",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Talk To expert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "da86a4ef-7f01-4d3f-aaf1-a6d9b62fb4fc",
+  "meta": {
+    "instanceId": "1dffea03ce7fcb4bc32bdeb7b74a084df86d1b4f5b3ba07147597e8c2b58cbc9"
+  },
+  "id": "zkC56TJMoQwGI3cE1dc1s",
+  "tags": []
+}

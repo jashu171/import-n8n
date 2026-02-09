@@ -1,0 +1,1747 @@
+{
+  "name": "BotcampusAI",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "botcampusAI",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -2752,
+        2640
+      ],
+      "id": "d6767679-0521-4292-a035-7cbf895e3e8a",
+      "name": "Webhook",
+      "webhookId": "2ee922f0-be6d-4cd1-9bb4-0ee9797f119b"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a62b884c-fffd-4950-b0a6-98e3757955bd",
+              "name": "Customer_Data",
+              "value": "={{ $json.body.Customer_Input }}",
+              "type": "array"
+            },
+            {
+              "id": "2057b3a4-0e15-4b1a-8782-2c7cba970853",
+              "name": "Business_Data",
+              "value": "={{ $json.body['Business Data'][0] }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2528,
+        2640
+      ],
+      "id": "f33a6c95-e046-43d5-8d3d-0f440f9c37fc",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ ['hi','hlo','hello','hyy','gm','whatsup','hey','hii','start'].includes(String($json.Customer_Data?.[0]?.Customer_Message ?? '').toLowerCase().trim()) }}",
+                    "rightValue": "={{ $('Webhook').item.json.body.Customer_Input[0].Customer_Message }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "94030160-6ccc-45a8-8486-db12a41952e5"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Main_menu"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "2e63c1ba-ddd6-46c0-8f00-eefffb42680d",
+                    "leftValue": "Fallback",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "FallBack"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d39baa8a-7ee1-41a8-aab6-7d2a66433f8f",
+                    "leftValue": "main_menu",
+                    "rightValue": "={{ $('Webhook').item.json.body.Button_reply.button_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Back to main menu"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "58d5ff1b-4f5e-410f-9f6f-1ad0483b63ca",
+                    "leftValue": "back_to_main",
+                    "rightValue": "={{ $('Webhook').item.json.body.Button_reply.list_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Main_menu"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "a6d8b5c8-8a29-4dd9-b499-c6c757c922b4",
+                    "leftValue": "={{ $('Webhook').item.json.body.Button_reply.button_reply.id }}",
+                    "rightValue": "=courses",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Courses_menu"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "a6891ef3-1954-45a3-8517-496fe42a19f2",
+                    "leftValue": "={{ $('Webhook').item.json.body.Button_reply.button_reply.id }}",
+                    "rightValue": "back_courses",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Cources_back"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0daae6b9-2a6c-4f91-92d4-986ebff3bcf8",
+                    "leftValue": "={{ $('Webhook').item.json.body.Button_reply.list_reply.id }}",
+                    "rightValue": "ai_automations",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "AI_Automation"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "52b12ce2-7bc9-4c63-a0e1-7e440216ec41",
+                    "leftValue": "enroll_Link",
+                    "rightValue": "={{ $('Webhook').item.json.body.Button_reply.button_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Enroll Now"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "2867695a-6fa4-456f-9d87-c6a3a9ee56d0",
+                    "leftValue": "gen_ai",
+                    "rightValue": "={{ $('Webhook').item.json.body.Paylaod_data.entry[0].changes[0].value.messages[0].interactive.list_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Generative AI"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "f5bbe342-b81d-428c-b053-846219100959",
+                    "leftValue": "machine_learning",
+                    "rightValue": "={{ $('Webhook').item.json.body.Button_reply.list_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Machine Learning"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "4d6b9631-97d6-4fba-8e1b-5df1b396f04e",
+                    "leftValue": "={{ $('Webhook').item.json.body.Button_reply.list_reply.id }}",
+                    "rightValue": "python",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Python"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "f9b6e594-5e11-4a4d-addf-01734c2fba73",
+                    "leftValue": "={{ $('Webhook').item.json.body.Button_reply.button_reply.id }}",
+                    "rightValue": "book_slot",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Booking Slot"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6deaaa25-868d-48e8-8ff3-24e017886970",
+                    "leftValue": "=contact",
+                    "rightValue": "={{ $('Webhook').item.json.body.Button_reply.button_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Contact us"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "268c006b-b264-47dc-a154-f01b5457ec98",
+                    "leftValue": "call_support",
+                    "rightValue": "={{ $('Webhook').item.json.body.Button_reply.button_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": " Call Now"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "adfc6b4f-6874-4541-a02e-470076189fb0",
+                    "leftValue": "appointment",
+                    "rightValue": "={{ $('Webhook').item.json.body.Button_reply.button_reply.id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "📅 Appointment"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "fallbackOutput": 1
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -2208,
+        2448
+      ],
+      "id": "de5a36ee-3a85-418f-a05a-b9da1bedb37c",
+      "name": "Switch",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $('Filter').item.json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"button\",\n    \"header\": {\n      \"type\": \"image\",\n      \"image\": {\n\"link\":\"https://i.ytimg.com/vi/QRe_SUJM9ms/hqdefault.jpg\"\n      }\n    },\n    \"body\": {\n      \"text\": \"Welcome to Botcampus.AI! 🎓\\n\\nWhat would you like to explore today?\"\n    },\n    \"action\": {\n      \"buttons\": [\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"courses\",\n            \"title\": \" Courses\"\n          }\n        },\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"appointment\",\n            \"title\": \" Appointment\"\n          }\n        },\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"contact\",\n            \"title\": \" Contact Us\"\n          }\n        }\n      ]\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1328,
+        1504
+      ],
+      "id": "4de68c22-e5ef-4ad2-8135-55ccf331aba7",
+      "name": "Main Menu"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $('Filter').item.json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"list\",\n    \"body\": {\n      \"text\": \"*Course Catalog*\\n\\nBotcampusAI offers specialized training programs in artificial intelligence and technology. Select a course to view details, curriculum, and enrollment options. Down 👇🏻\"\n    },\n    \"footer\": {\n      \"text\": \"Practical training for real-world applications\"\n    },\n    \"action\": {\n      \"button\": \"Browse Courses\",\n      \"sections\": [\n        {\n          \"title\": \"Programs\",\n          \"rows\": [\n            {\n              \"id\": \"ai_automations\",\n              \"title\": \"AI Automations\",\n              \"description\": \"Workflow automation and intelligent systems\"\n            },\n            {\n              \"id\": \"gen_ai\",\n              \"title\": \"Generative AI\",\n              \"description\": \"LLMs, prompt engineering, and AI applications\"\n            },\n            {\n              \"id\": \"machine_learning\",\n              \"title\": \"Machine Learning\",\n              \"description\": \"Algorithms, models, and data science\"\n            },\n            {\n              \"id\": \"python\",\n              \"title\": \"Python Programming\",\n              \"description\": \"Core programming and development skills\"\n            },\n            {\n              \"id\": \"back_to_main\",\n              \"title\": \"Main Menu\",\n              \"description\": \"Return to main menu\"\n            }\n          ]\n        }\n      ]\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1328,
+        1872
+      ],
+      "id": "37977ed1-f229-499e-9834-1f3d158ef868",
+      "name": "Course"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $('Filter').item.json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"button\",\n    \"header\": {\n      \"type\": \"text\",\n      \"text\": \"AI Automations with N8n\"\n    },\n    \"body\": {\n      \"text\": \"*Master Workflow Automation*\\n\\nTransform your business processes with intelligent automation using N8n. Build sophisticated workflows without Zero coding experience.\\n\\n*What's Included:*\\n• 30-day comprehensive blueprint\\n• Lifetime access to course materials\\n• 24/7 dedicated support team\\n• Hands-on practical projects\\n• Industry-ready skills\\n\\n*Claim Offer 🎉 Only at:* ₹9,999/-\\n\\nStart building intelligent automation systems today.\"\n    },\n    \"footer\": {\n      \"text\": \"Limited seats available\"\n    },\n    \"action\": {\n      \"buttons\": [\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"enroll_Link\",\n            \"title\": \"Enroll Now\"\n          }\n        },\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"courses\",\n            \"title\": \"← All Courses\"\n          }\n        }\n      ]\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1328,
+        2016
+      ],
+      "id": "947f5d25-228a-4e5b-aeef-32c1e73b7bf3",
+      "name": "AI Automation Course"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"recipient_type\": \"individual\",\n  \"to\": \"{{ $('Filter').item.json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"Ready to Start Your Journey?\\n\\nClick the link below to complete your enrollment:\\n\\nhttps://www.botcampus.ai/ai-agent-builder-workshop-enrolment\\n\\nOur team will guide you through the onboarding process. If you have any questions, feel free to ask!\"\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1328,
+        2192
+      ],
+      "id": "e9d221b8-7843-4504-907a-15f0d9d46ce0",
+      "name": "Enroll Now"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $('Filter').item.json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"button\",\n    \"header\": {\n      \"type\": \"text\",\n      \"text\": \"Generative AI Mastery\"\n    },\n    \"body\": {\n      \"text\": \"*Master Generative AI Technology*\\n\\nDive deep into the world of Large Language Models and cutting-edge AI applications. Build production-ready AI solutions with hands-on experience.\\n\\n*What's Included:*\\n• Gen AI fundamentals & applications\\n• LLMs (Large Language Models)\\n• RAG (Retrieval Augmented Generation)\\n• MCP (Model Context Protocol)\\n• Weekly live sessions\\n• Lifetime access to course materials\\n• One-time payment, no hidden fees\\n\\n*Claim Offer 🎉 Only at:* ₹4,999/-\\n\\nStart your Gen AI journey today.\"\n    },\n    \"footer\": {\n      \"text\": \"Limited seats available\"\n    },\n    \"action\": {\n      \"buttons\": [\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"enroll_Link\",\n            \"title\": \"Enroll Now\"\n          }\n        },\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"courses\",\n            \"title\": \"← All Courses\"\n          }\n        }\n      ]\n    }\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1328,
+        2368
+      ],
+      "id": "fe9f1c79-c6a6-4bb8-8c9e-9a8f64bf0a6c",
+      "name": "Generative AI "
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $('Filter').item.json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"button\",\n    \"header\": {\n      \"type\": \"text\",\n      \"text\": \"Machine Learning Mastery\"\n    },\n    \"body\": {\n      \"text\": \"*Thanks for choosing Machine Learning course!*\\n\\nMaster the essential ML libraries and frameworks used by industry professionals. Build real-world machine learning models from scratch.\\n\\n*Machine Learning Libraries:*\\n• Scikit-learn - Core ML algorithms\\n• TensorFlow - Deep learning framework\\n• PyTorch - Neural network development\\n• OpenCV - Computer vision applications\\n• Neural Networks - Deep learning fundamentals\\n\\n*Course Benefits:*\\n• Weekly live sessions\\n• Lifetime access to materials\\n• One-time payment, no subscriptions\\n• Hands-on projects\\n\\n*Hurry! Claim Offer 🎉 Only at:* ₹4,999/-\\n\\nStart your ML journey today.\"\n    },\n    \"footer\": {\n      \"text\": \"Limited seats available\"\n    },\n    \"action\": {\n      \"buttons\": [\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"enroll_Link\",\n            \"title\": \"Enroll Now\"\n          }\n        },\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"courses\",\n            \"title\": \"← All Courses\"\n          }\n        }\n      ]\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1328,
+        2544
+      ],
+      "id": "2c8ed653-b9ed-4463-8d00-26ce0235a2ee",
+      "name": "Machine Learning"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Webhook').item.json.body['Business Data'][0].Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $('Webhook').item.json.body.Customer_Input[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"button\",\n    \"header\": {\n      \"type\": \"text\",\n      \"text\": \"Python Programming Mastery\"\n    },\n    \"body\": {\n      \"text\": \"*Thanks for choosing Python course!*\\n\\nMaster Python from basics to advanced concepts. Build a strong programming foundation for AI, automation, and software development.\\n\\n*What You'll Learn:*\\n• Basic Python fundamentals\\n• Advanced Python concepts\\n• Object-oriented programming\\n• Data structures & algorithms\\n• Real-world project development\\n\\n*Course Benefits:*\\n• Lifetime access to materials\\n• One-time payment, no subscriptions\\n• Course completion certification\\n• Weekly live sessions\\n• Industry-ready skills\\n\\n*Hurry! Claim Offer 🎉 Only at:* ₹2,999/-\\n\\nStart coding with Python today.\"\n    },\n    \"footer\": {\n      \"text\": \"Limited seats available\"\n    },\n    \"action\": {\n      \"buttons\": [\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"enroll_Link\",\n            \"title\": \"Enroll Now\"\n          }\n        },\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"courses\",\n            \"title\": \"← All Courses\"\n          }\n        }\n      ]\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1328,
+        2720
+      ],
+      "id": "22e92f97-981e-4743-8e2f-b1d1f116ead1",
+      "name": "Python "
+    },
+    {
+      "parameters": {
+        "url": "https://api.calendly.com/users/me",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJraWQiOiIxY2UxZTEzNjE3ZGNmNzY2YjNjZWJjY2Y4ZGM1YmFmYThhNjVlNjg0MDIzZjdjMzJiZTgzNDliMjM4MDEzNWI0IiwidHlwIjoiUEFUIiwiYWxnIjoiRVMyNTYifQ.eyJpc3MiOiJodHRwczovL2F1dGguY2FsZW5kbHkuY29tIiwiaWF0IjoxNzY2ODU4NjY5LCJqdGkiOiJlMjE0NDg4MS1mZjgxLTRmMGUtYjgwNi00NTI3YzNmZDNhYTYiLCJ1c2VyX3V1aWQiOiIxZTNjODQ0NS03NzVkLTQ2YmMtODdhMS00MjI3Nzc5MzAzODYifQ.piP7ktExMPj9jA52TfhACEuObxDoJtlD2z4tDLFuK7BJur9K6pYSJIb2OQDLjy9nmFbInHao57r0QRul6egqiA"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1072,
+        3520
+      ],
+      "id": "5f99143e-c8bf-4f23-af86-64a4466cb6c2",
+      "name": "Get User Info From Calendly"
+    },
+    {
+      "parameters": {
+        "url": "https://api.calendly.com/event_types",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "user",
+              "value": "={{ $json.resource.uri }}"
+            },
+            {
+              "name": "active",
+              "value": "true"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJraWQiOiIxY2UxZTEzNjE3ZGNmNzY2YjNjZWJjY2Y4ZGM1YmFmYThhNjVlNjg0MDIzZjdjMzJiZTgzNDliMjM4MDEzNWI0IiwidHlwIjoiUEFUIiwiYWxnIjoiRVMyNTYifQ.eyJpc3MiOiJodHRwczovL2F1dGguY2FsZW5kbHkuY29tIiwiaWF0IjoxNzY2ODU4NjY5LCJqdGkiOiJlMjE0NDg4MS1mZjgxLTRmMGUtYjgwNi00NTI3YzNmZDNhYTYiLCJ1c2VyX3V1aWQiOiIxZTNjODQ0NS03NzVkLTQ2YmMtODdhMS00MjI3Nzc5MzAzODYifQ.piP7ktExMPj9jA52TfhACEuObxDoJtlD2z4tDLFuK7BJur9K6pYSJIb2OQDLjy9nmFbInHao57r0QRul6egqiA"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -864,
+        3520
+      ],
+      "id": "0a525485-82b8-4559-972a-cb24c7dd7800",
+      "name": "Get Event Types On calendly"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.calendly.com/scheduling_links",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJraWQiOiIxY2UxZTEzNjE3ZGNmNzY2YjNjZWJjY2Y4ZGM1YmFmYThhNjVlNjg0MDIzZjdjMzJiZTgzNDliMjM4MDEzNWI0IiwidHlwIjoiUEFUIiwiYWxnIjoiRVMyNTYifQ.eyJpc3MiOiJodHRwczovL2F1dGguY2FsZW5kbHkuY29tIiwiaWF0IjoxNzY2ODU4NjY5LCJqdGkiOiJlMjE0NDg4MS1mZjgxLTRmMGUtYjgwNi00NTI3YzNmZDNhYTYiLCJ1c2VyX3V1aWQiOiIxZTNjODQ0NS03NzVkLTQ2YmMtODdhMS00MjI3Nzc5MzAzODYifQ.piP7ktExMPj9jA52TfhACEuObxDoJtlD2z4tDLFuK7BJur9K6pYSJIb2OQDLjy9nmFbInHao57r0QRul6egqiA"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"max_event_count\": 1,\n  \"owner\": \"{{ $json.collection[0].uri }}\",\n  \"owner_type\": \"EventType\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -640,
+        3520
+      ],
+      "id": "0378fc0b-ad58-4d9f-940b-df1b6cb18a09",
+      "name": "Create Booking Link"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "81defff9-8c13-419b-819d-b1898efd243c",
+              "name": "Business Owner Data",
+              "value": "={{ $json.Business_Data }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1312,
+        3520
+      ],
+      "id": "0badbec3-f5e2-475a-92f0-a7c482d215a2",
+      "name": "Filter1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $('Filter').item.json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"button\",\n    \"header\": {\n      \"type\": \"image\",\n      \"image\": {\n        \"link\": \"https://media.licdn.com/dms/image/v2/D5612AQEOXC3GbMRJYQ/article-cover_image-shrink_720_1280/B56ZmfBpCaI0AI-/0/1759309636941?e=2147483647&v=beta&t=UgyV2MJ_RAs3yaJrLd4o5IjMO5S8Zdkgbrgow3nHO-I\"\n      }\n    },\n    \"body\": {\n      \"text\": \"*Book Your Consultation with Mr. Abdullah Khan*\\n\\nSchedule a personalized 1:1 meeting to discuss:\\n\\n✓ Course recommendations tailored to your goals\\n✓ Career guidance and roadmap planning\\n✓ Live course demonstrations\\n✓ Any technical queries you have\\n\\n*Why Book with Us?*\\n• Expert guidance from industry professionals\\n• Flexible scheduling options\\n• 30-minute dedicated consultation\\n• Get all your questions answered\\n\\nClick below to pick your preferred slot!\"\n    },\n    \"footer\": {\n      \"text\": \"BotcampusAI - Your AI Learning Partner\"\n    },\n    \"action\": {\n      \"buttons\": [\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"book_slot\",\n            \"title\": \"📅 Book Slot\"\n          }\n        },\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"main_menu\",\n            \"title\": \"← Back\"\n          }\n        }\n      ]\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -384,
+        3520
+      ],
+      "id": "5dcd135e-bbca-4df4-8f18-303884b13286",
+      "name": "Booking Message"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $('Filter').item.json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"*Ready to Schedule Your Meeting?*\\n\\nClick the link below to choose your preferred date and time:\\n\\n👉 https://calendly.com/botcampus-global/30min\\n\\n*Meeting Details:*\\n• Duration: 30 minutes\\n• Format: 1:1 Video Call\\n• With: Mr. Abdullah Khan\\n• Topics: Course guidance, career planning, demos\\n\\nAfter booking, you'll receive:\\n✓ Instant confirmation email\\n✓ Calendar invite\\n✓ Meeting link\\n\\nSee you soon! 🎯\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1312,
+        2928
+      ],
+      "id": "1f62d657-6691-4eeb-9786-d3d67951866e",
+      "name": "Calendly Slot Booking Link"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $('Filter').item.json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"button\",\n    \"header\": {\n      \"type\": \"text\",\n      \"text\": \"Get in Touch with Us\"\n    },\n    \"body\": {\n      \"text\": \"*We're Here to Help!*\\n\\nReach our technical support team for:\\n\\n• Course inquiries and enrollment\\n• Technical assistance\\n• Payment and billing queries\\n• General information\\n\\n*Technical Support Number:*\\n📞 +91 97392 12829\\n\\n*Available:*\\nMonday - Saturday\\n9:00 AM - 7:00 PM IST\\n\\nChoose how you'd like to connect:\"\n    },\n    \"footer\": {\n      \"text\": \"BotcampusAI Support Team\"\n    },\n    \"action\": {\n      \"buttons\": [\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"call_support\",\n            \"title\": \"📞 Call Now\"\n          }\n        },\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"main_menu\",\n            \"title\": \"← Back\"\n          }\n        }\n      ]\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1312,
+        3120
+      ],
+      "id": "043dbfed-1779-4e3b-bf58-39407a3a135f",
+      "name": "Contact Us "
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $('Filter').item.json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"*Contact BotcampusAI Support*\\n\\n📞 *Call Us:*\\n+91 97392 12829\\n\\n💬 *WhatsApp Message:*\\nhttps://wa.me/919739212829\\n\\n*Available:*\\nMonday - Saturday\\n9:00 AM - 7:00 PM IST\\n\\n*We can help you with:*\\n• Course enrollment and details\\n• Technical support\\n• Payment queries\\n• General information\\n\\nOur team responds within 30 minutes during business hours!\\n\\nThank you for Reaching Out😊\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1312,
+        3312
+      ],
+      "id": "ac62e99e-4080-47ef-83c8-31bb64cdb57c",
+      "name": "call US"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -1136,
+        3312
+      ],
+      "id": "1f7832ed-edca-476f-8ef2-8576a8abb119",
+      "name": "Wait",
+      "webhookId": "a60423a6-6ad1-4d16-8770-231b7d29f623"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"919739212829\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"📋 *LEAD NOTIFICATION*\\n\\n━━━━━━━━━━━━━━━━━━━\\n*CONTACT REQUEST RECEIVED*\\n━━━━━━━━━━━━━━━━━━━\\n\\n👤 *Name:{{ $('Filter').item.json.Customer_Data[0].Customer_name }}* \\n📱 *Phone:* +{{ $('Filter').item.json.Customer_Data[0].Customer_number }}\\n⏰ *Time:* {{ $now.format('hh:mm A, DD MMM') }}\\n\\n*Action Required:*\\nLead has requested to speak with support team. Please reach out within 30 minutes to ensure best customer experience.\\n\\n*Priority Level:* 🔴 HIGH\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -928,
+        3312
+      ],
+      "id": "84933312-0692-45ba-9bc3-876c18daf833",
+      "name": "Reporting to Owner"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $('Filter').item.json.Customer_Data[0].Customer_number }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"*Please use the menu options*\\n\\nTo help you efficiently, kindly select from the menu buttons provided.\\n\\nIf you don't see the menu, type *start* to display it.\\n\\nThank you! 😊\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1312,
+        1680
+      ],
+      "id": "5df18643-cbe0-4e91-a2ac-b5e44eb4628b",
+      "name": "Fallback",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $('Webhook').item.json.body[\"Business Data\"][0].Endpoint }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Filter').item.json.Business_Data.Access_Token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $('Webhook').item.json.body.Customer_Input[0].Customer_number }}\",\n  \"type\": \"interactive\",\n  \"interactive\": {\n    \"type\": \"button\",\n    \"header\": {\n      \"type\": \"image\",\n      \"image\": {\n\"link\":\"https://i.ytimg.com/vi/QRe_SUJM9ms/hqdefault.jpg\"\n      }\n    },\n    \"body\": {\n      \"text\": \"Welcome to Botcampus.AI! 🎓\\n\\nWhat would you like to explore today?\"\n    },\n    \"action\": {\n      \"buttons\": [\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"courses\",\n            \"title\": \" Courses\"\n          }\n        },\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"appointment\",\n            \"title\": \" Appointment\"\n          }\n        },\n        {\n          \"type\": \"reply\",\n          \"reply\": {\n            \"id\": \"contact\",\n            \"title\": \" Contact Us\"\n          }\n        }\n      ]\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1024,
+        1680
+      ],
+      "id": "1a61d6e9-033c-409b-9be6-581520e2ba53",
+      "name": "Main Menu1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1PiCrReibWZb1qieJur2XxjnqMGjyZS-WtNaaoNYIqcY",
+          "mode": "list",
+          "cachedResultName": "Whatsapp-CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PiCrReibWZb1qieJur2XxjnqMGjyZS-WtNaaoNYIqcY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1168692011,
+          "mode": "list",
+          "cachedResultName": "LeadmastersAI CRM ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PiCrReibWZb1qieJur2XxjnqMGjyZS-WtNaaoNYIqcY/edit#gid=1168692011"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Phone_number",
+              "lookupValue": "={{ $('Filter').item.json.Customer_Data[0].Customer_number }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        688,
+        2368
+      ],
+      "id": "946982ba-ea78-472a-af59-32a2b3b409a8",
+      "name": "get the Data",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "dn9zL5QA5TycAz2w",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "25d6c8a7-3eeb-4d80-8367-cb5be2ed6eba",
+              "leftValue": "={{ $json.Name }}",
+              "rightValue": "=",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        944,
+        2384
+      ],
+      "id": "1db024ae-1cdf-4a9b-9862-a2fd932abc77",
+      "name": "Check User exist or not !"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1PiCrReibWZb1qieJur2XxjnqMGjyZS-WtNaaoNYIqcY",
+          "mode": "list",
+          "cachedResultName": "Whatsapp-CRM-Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PiCrReibWZb1qieJur2XxjnqMGjyZS-WtNaaoNYIqcY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1168692011,
+          "mode": "list",
+          "cachedResultName": "LeadmastersAI CRM ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PiCrReibWZb1qieJur2XxjnqMGjyZS-WtNaaoNYIqcY/edit#gid=1168692011"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.Name }}",
+            "Phone_number": "={{ $json.Phone_number }}"
+          },
+          "matchingColumns": [
+            "Phone_number"
+          ],
+          "schema": [
+            {
+              "id": "Phone_number",
+              "displayName": "Phone_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1248,
+        2304
+      ],
+      "id": "602f572a-1246-4785-90f1-aee1be8501e3",
+      "name": "Add new Records",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "dn9zL5QA5TycAz2w",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1PiCrReibWZb1qieJur2XxjnqMGjyZS-WtNaaoNYIqcY",
+          "mode": "list",
+          "cachedResultName": "Whatsapp-CRM-Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PiCrReibWZb1qieJur2XxjnqMGjyZS-WtNaaoNYIqcY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1168692011,
+          "mode": "list",
+          "cachedResultName": "LeadmastersAI CRM ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PiCrReibWZb1qieJur2XxjnqMGjyZS-WtNaaoNYIqcY/edit#gid=1168692011"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('Filter').item.json.Customer_Data[0].Customer_name }}",
+            "Phone_number": "={{ $('Filter').item.json.Customer_Data[0].Customer_number }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Phone_number",
+              "displayName": "Phone_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1264,
+        2496
+      ],
+      "id": "a75a85de-82be-4a52-9549-90ca66852b0a",
+      "name": "Create a New Record",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "dn9zL5QA5TycAz2w",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 10
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        32,
+        2192
+      ],
+      "id": "11d86b37-db03-4f5c-9dab-b304db697e62",
+      "name": "Merge"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        32,
+        2672
+      ],
+      "id": "42e76cb4-9fbe-4af6-a292-0c040c1fd7bd",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        432,
+        2368
+      ],
+      "id": "e8cf0f67-e99b-418d-9dc5-c1f0a729b126",
+      "name": "Merge2",
+      "alwaysOutputData": true
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "jashu104.app.n8n.cloud",
+            "user-agent": "axios/1.12.0",
+            "content-length": "1870",
+            "accept": "application/json,text/html,application/xhtml+xml,application/xml,text/*;q=0.9, image/*;q=0.8, */*;q=0.7",
+            "accept-encoding": "gzip, br",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "4.182.128.108",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "DE",
+            "cf-ray": "9c0cf968e0932580-FRA",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "x-forwarded-for": "4.182.128.108, 172.70.240.176",
+            "x-forwarded-host": "jashu104.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-11-cb7f6dc87-q7x9z",
+            "x-is-trusted": "yes",
+            "x-real-ip": "4.182.128.108"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "Business Data": [
+              {
+                "Business_name": "BotcampusAI",
+                "Whatsapp_Number": "918790266865",
+                "Access_Token": "EAAdMow7MUVIBQSXluSx65WxYHJbEEDFJmXLMI7USbPTwh8Qemd1LbbC7cWOSDqL2pSZBuwRQqSj5Ij76C41dMyiZAlMhZCfe0BUPhbDfyZBZB2IMfPNiR4uOHcBxg3zO4spnhiXb35Qu1JrcF6ok2EKDP6nb1UMhubiE6AIZCOp9ZB5i1SZA6tS9CM2WL3qp4jgfZAtqizjgzVP8PfaWLgyTu03VGP4sI0r1qW71sk5Ac",
+                "Endpoint": "947805841747254",
+                "Bussiness_Data": "BotCampusAI \n\nBotCampusAI is an AI education platform offering practical training in AI agents, LLMs, automation, and real-world AI systems for students and professionals.\n\nPricing:\n• Individual courses start from ₹499\n• Advanced AI programs range from ₹2,999 – ₹9,999\n• Lifetime AI bundles available (one-time payment)",
+                "rag_db": "botcampusai_knowledge_base",
+                "webhookUrl": "https://jashu104.app.n8n.cloud/webhook/botcampusAI"
+              }
+            ],
+            "Customer_Input": [
+              {
+                "Business_number": "918790266865",
+                "Customer_name": "Jashwanth",
+                "Customer_number": "919010767269",
+                "Customer_Message": null
+              }
+            ],
+            "Paylaod_data": {
+              "object": "whatsapp_business_account",
+              "entry": [
+                {
+                  "id": "1193907369597214",
+                  "changes": [
+                    {
+                      "value": {
+                        "messaging_product": "whatsapp",
+                        "metadata": {
+                          "display_phone_number": "918790266865",
+                          "phone_number_id": "947805841747254"
+                        },
+                        "contacts": [
+                          {
+                            "profile": {
+                              "name": "Jashwanth"
+                            },
+                            "wa_id": "919010767269"
+                          }
+                        ],
+                        "messages": [
+                          {
+                            "context": {
+                              "from": "918790266865",
+                              "id": "wamid.HBgMOTE5MDEwNzY3MjY5FQIAERgSMkI0MzhBQzkwQTUwQjI3NjBFAA=="
+                            },
+                            "from": "919010767269",
+                            "id": "wamid.HBgMOTE5MDEwNzY3MjY5FQIAEhgWM0VCMDk1M0QwN0YzRjQzQUE3MTJDMgA=",
+                            "timestamp": "1768895352",
+                            "type": "interactive",
+                            "interactive": {
+                              "type": "list_reply",
+                              "list_reply": {
+                                "id": "ai_automations",
+                                "title": "AI Automations",
+                                "description": "Workflow automation and intelligent systems"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "field": "messages"
+                    }
+                  ]
+                }
+              ]
+            },
+            "Button_reply": {
+              "type": "list_reply",
+              "list_reply": {
+                "id": "ai_automations",
+                "title": "AI Automations",
+                "description": "Workflow automation and intelligent systems"
+              }
+            }
+          },
+          "webhookUrl": "https://jashu104.app.n8n.cloud/webhook/botcampusAI",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Main Menu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fallback",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Main Menu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Main Menu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Course",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Course",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Automation Course",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enroll Now",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generative AI ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Machine Learning",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Python ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Calendly Slot Booking Link",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contact Us ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "call US",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Filter1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get User Info From Calendly": {
+      "main": [
+        [
+          {
+            "node": "Get Event Types On calendly",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Event Types On calendly": {
+      "main": [
+        [
+          {
+            "node": "Create Booking Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Booking Link": {
+      "main": [
+        [
+          {
+            "node": "Booking Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter1": {
+      "main": [
+        [
+          {
+            "node": "Get User Info From Calendly",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "call US": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Reporting to Owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fallback": {
+      "main": [
+        [
+          {
+            "node": "Main Menu1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get the Data": {
+      "main": [
+        [
+          {
+            "node": "Check User exist or not !",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check User exist or not !": {
+      "main": [
+        [
+          {
+            "node": "Add new Records",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a New Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Main Menu": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Main Menu1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Course": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "AI Automation Course": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Enroll Now": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Generative AI ": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    },
+    "Machine Learning": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 6
+          }
+        ]
+      ]
+    },
+    "Python ": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 7
+          }
+        ]
+      ]
+    },
+    "Calendly Slot Booking Link": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 8
+          }
+        ]
+      ]
+    },
+    "Contact Us ": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 9
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reporting to Owner": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Booking Message": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "get the Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "cbb5c57a-840e-4efd-a445-79b8e686f814",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1dffea03ce7fcb4bc32bdeb7b74a084df86d1b4f5b3ba07147597e8c2b58cbc9"
+  },
+  "id": "athxmoPd1t_eVMrQwByjr",
+  "tags": []
+}
